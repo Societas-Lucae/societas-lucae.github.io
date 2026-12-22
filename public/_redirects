@@ -1,2 +1,6 @@
 # Adresse conventionnelle du sitemap (outils SEO, moteurs)
 /sitemap.xml  /sitemap-index.xml  301
+
+# CMS (cms/, hosted by Orqeo): served on our own domain
+/admin    https://societaslucae.orqeo.com/admin         200
+/admin/*  https://societaslucae.orqeo.com/admin/:splat  200

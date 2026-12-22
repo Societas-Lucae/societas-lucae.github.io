@@ -1,0 +1,13 @@
+[Unit]
+Description=Societas Lucae: local door through which the CMS hands over its commits
+
+[Socket]
+ListenStream=/run/societaslucae-relay.sock
+SocketUser=root
+SocketGroup=societaslucae
+SocketMode=0660
+Accept=yes
+MaxConnections=2
+
+[Install]
+WantedBy=sockets.target

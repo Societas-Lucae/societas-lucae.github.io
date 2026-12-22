@@ -1,0 +1,42 @@
+# CMS of societaslucae.org (127.0.0.1:8740, behind nginx). Installed by cms/deploy/install.sh
+[Unit]
+Description=Societas Lucae: CMS of the site (Societas-Lucae/societas-lucae.github.io, cms/)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=societaslucae
+Group=societaslucae
+WorkingDirectory=/opt/societaslucae-cms/cms
+EnvironmentFile=/etc/orqeo/societaslucae-cms.env
+Environment=NODE_ENV=production NODE_NO_WARNINGS=1
+ExecStart=/usr/bin/node server.mjs
+Restart=always
+RestartSec=5
+UMask=0077
+StateDirectory=orqeo-societaslucae
+StateDirectoryMode=0700
+CacheDirectory=societaslucae-cms
+CacheDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+# The preview builds the site (about 7 s, 500 MB): capped, and behind everything else.
+Slice=orqeo.slice
+CPUWeight=20
+IOWeight=20
+CPUQuota=200%
+MemoryHigh=1000M
+MemoryMax=1300M
+TasksMax=200
+
+[Install]
+WantedBy=multi-user.target

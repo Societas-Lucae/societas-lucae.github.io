@@ -1,0 +1,336 @@
+# Forms of the CMS. One entry per type of content; the fields mirror the zod
+# schemas of src/content.schemas.ts (cms/test/schema.test.mjs fails if they drift).
+# The CMS reads this file from the `main` branch: no redeployment needed.
+
+_icons: &icons
+  - { label: Graduation cap, value: graduation }
+  - { label: Heart, value: heart }
+  - { label: Globe, value: globe }
+  - { label: Spark, value: spark }
+  - { label: Flame, value: flame }
+  - { label: Microphone, value: microphone }
+  - { label: Users, value: users }
+  - { label: Gift, value: gift }
+  - { label: Screen, value: screen }
+  - { label: Podium, value: podium }
+  - { label: Flask, value: flask }
+  - { label: Stethoscope, value: stethoscope }
+  - { label: Calendar, value: calendar }
+  - { label: Pin, value: pin }
+  - { label: Clock, value: clock }
+  - { label: Video, value: video }
+  - { label: User, value: user }
+  - { label: Quote, value: quote }
+  - { label: Mail, value: mail }
+
+_links: &links
+  - { name: label, label: Label, type: string, required: true }
+  - { name: href, label: Link, type: link, required: true, hint: 'A section of the home page (e.g. /#events) or a full address.' }
+
+collections:
+  - name: home
+    label: Home page
+    file: src/content/settings/home.json
+    url: /
+    fields:
+      - name: hero
+        label: Top of the page
+        type: object
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: quote, label: Quote, type: text }
+          - { name: quoteAuthor, label: Quote author, type: string }
+          - { name: ctaLabel, label: Main button, type: string, required: true }
+          - { name: secondaryCtaLabel, label: Second link, type: string }
+          - { name: image, label: Photo, type: image, folder: home, required: true }
+          - { name: imageAlt, label: Photo description, type: string, hint: 'Read aloud to blind visitors and used by search engines.' }
+      - name: countries
+        label: Countries
+        type: object
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - name: items
+            label: Countries
+            singular: country
+            type: list
+            required: true
+            fields:
+              - { name: name, label: Name, type: string, required: true }
+              - { name: code, label: Flag code, type: string, required: true, pattern: '^[a-z]{2}(-[a-z]{3})?$', hint: 'Two letters: be, de, fr… England is gb-eng, Scotland gb-sct, Wales gb-wls.' }
+      - name: about
+        label: Who we are
+        type: object
+        fields:
+          - { name: tagline, label: Line above the title, type: string, required: true }
+          - { name: title, label: Title, type: string, required: true }
+          - { name: body, label: Text, type: markdown, required: true }
+          - { name: image, label: Photo, type: image, folder: home, required: true }
+          - { name: imageAlt, label: Photo description, type: string }
+          - name: manifesto
+            label: Manifesto
+            singular: paragraph
+            type: list
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: text, label: Text, type: text, required: true }
+      - name: values
+        label: Our values
+        type: object
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - name: items
+            label: Values
+            singular: value
+            type: list
+            required: true
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: description, label: Description, type: text, required: true }
+              - { name: image, label: Photo, type: image, folder: home, required: true }
+      - name: whatWeDo
+        label: What we do
+        type: object
+        fields:
+          - { name: tagline, label: Line above the title, type: string, required: true }
+          - { name: title, label: Title, type: string, required: true }
+          - name: items
+            label: Activities
+            singular: activity
+            type: list
+            required: true
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: icon, label: Icon, type: select, options: *icons, default: spark }
+              - { name: description, label: Description, type: text, required: true }
+      - name: events
+        label: Events section
+        type: object
+        fields:
+          - { name: tagline, label: Line above the title, type: string, required: true }
+          - { name: title, label: Title, type: string, required: true }
+          - { name: intro, label: Introduction, type: text }
+      - name: join
+        label: Want to join?
+        type: object
+        fields:
+          - { name: tagline, label: Line above the title, type: string, required: true }
+          - { name: title, label: Title, type: string, required: true }
+          - { name: text, label: Text, type: text, required: true }
+          - { name: expandedText, label: Text shown after clicking the button, type: text, required: true }
+          - { name: ctaLabel, label: Button, type: string, required: true }
+          - { name: finalCtaLabel, label: Button to the membership form, type: string, required: true }
+          - { name: contactLabel, label: Contact button, type: string, required: true }
+      - name: testimonials
+        label: Testimonials section
+        type: object
+        fields:
+          - { name: tagline, label: Line above the title, type: string, required: true }
+          - { name: title, label: Title, type: string, required: true }
+      - name: help
+        label: How you can help
+        type: object
+        fields:
+          - { name: tagline, label: Line above the title, type: string, required: true }
+          - { name: title, label: Title, type: string, required: true }
+          - { name: image, label: Photo, type: image, folder: home, required: true }
+          - { name: imageAlt, label: Photo description, type: string }
+          - name: items
+            label: Ways to help
+            singular: way to help
+            type: list
+            required: true
+            fields:
+              - { name: title, label: Title, type: string, required: true }
+              - { name: icon, label: Icon, type: select, options: *icons, default: spark }
+              - { name: description, label: Description, type: text, required: true, hint: 'An e-mail address becomes a link automatically.' }
+          - { name: contactLine, label: Contact line, type: string, hint: 'Shown before the contact e-mail address, e.g. “Contact us at”.' }
+
+  - name: events
+    label: Events
+    singular: event
+    folder: src/content/events
+    ext: md
+    url: /events/{slug}
+    title: title
+    subtitle: [startDate, location]
+    thumbnail: image
+    sort: -startDate
+    filter: category
+    hiddenWhen: { draft: true }
+    slug: [startDate, title]
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: category, label: Category, type: reference, collection: eventCategories, required: true }
+      - { name: startDate, label: First day, type: date, required: true, half: true }
+      - { name: endDate, label: Last day, type: date, after: startDate, half: true, hint: 'Leave empty for a one-day event.' }
+      - { name: time, label: Time, type: string, half: true, hint: 'For example 20:30 CET.' }
+      - { name: location, label: Place, type: string, half: true, hint: 'City and country, or Online.' }
+      - { name: online, label: This event takes place online, type: boolean, default: false }
+      - { name: summary, label: Summary, type: text, required: true, hint: 'Two or three sentences, shown on the event card.' }
+      - { name: image, label: Flyer or cover photo, type: image, folder: events, hint: 'A portrait format works best.' }
+      - { name: coverSquareCorners, label: The flyer has its own printed border (keep square corners), type: boolean, default: false }
+      - name: speakers
+        label: Speakers
+        singular: speaker
+        type: list
+        fields:
+          - { name: name, label: Name, type: string, required: true }
+          - { name: role, label: Role or short biography, type: string }
+      - { name: body, label: Details, type: markdown, hint: 'Longer description, shown on the page of the event.' }
+      - { name: gallery, label: Photo gallery, type: images, folder: events }
+      - name: links
+        label: Links and buttons
+        singular: link
+        type: list
+        fields:
+          - { name: label, label: Label, type: string, required: true }
+          - { name: url, label: Address, type: link, required: true, upload: true }
+          - { name: primary, label: Show as the main button, type: boolean, default: false }
+      - { name: featured, label: Highlight this event, type: boolean, default: false }
+      - { name: draft, label: Hide this event on the site, type: boolean, default: false }
+
+  - name: testimonials
+    label: Testimonials
+    singular: testimonial
+    folder: src/content/testimonials
+    ext: json
+    url: /#testimonials
+    title: name
+    titleFallback: quote
+    subtitle: [role, country]
+    thumbnail: image
+    sort: order
+    hiddenWhen: { published: false }
+    slug: [name, quote]
+    fields:
+      - { name: quote, label: Testimonial, type: text, required: true }
+      - { name: name, label: Name, type: string, hint: 'Leave empty for an anonymous testimonial.' }
+      - { name: role, label: Role, type: string, half: true, hint: 'For example Medical student.' }
+      - { name: country, label: Country, type: string, half: true }
+      - { name: image, label: Photo, type: image, folder: testimonials }
+      - { name: published, label: Show this testimonial on the site, type: boolean, default: true }
+      - { name: order, label: Position, type: number, default: 99, hint: 'The smallest number comes first.' }
+
+  - name: eventCategories
+    label: Event categories
+    singular: category
+    folder: src/content/event-categories
+    ext: json
+    url: /#events
+    title: title
+    subtitle: [subtitle]
+    sort: order
+    slug: [title]
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: subtitle, label: Subtitle, type: string, required: true }
+      - { name: description, label: Description, type: text, required: true }
+      - { name: upcomingNote, label: Text when nothing is planned, type: string }
+      - { name: pastLabel, label: Title of the past events, type: string, default: Past events }
+      - { name: order, label: Position, type: number, default: 99, hint: 'The smallest number comes first.' }
+      - { name: icon, label: Icon, type: select, options: *icons, default: calendar }
+
+  - name: pages
+    label: Pages
+    singular: page
+    folder: src/content/pages
+    ext: md
+    url: /{slug}
+    title: title
+    subtitle: [description]
+    sort: title
+    fixed: true
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: description, label: Description for search engines, type: string }
+      - { name: updated, label: Last updated, type: date }
+      - { name: body, label: Text, type: markdown, required: true }
+
+  - name: site
+    label: Site settings
+    file: src/content/settings/site.json
+    url: /
+    # The logos are drawn files that never change: they stay out of the form.
+    locked: [logo, logoMark]
+    fields:
+      - { name: name, label: Name of the site, type: string, required: true }
+      - { name: tagline, label: Tagline, type: string, required: true }
+      - { name: shortDescription, label: Short description, type: text, required: true, hint: 'Shown at the bottom of every page.' }
+      - { name: contactEmail, label: Contact e-mail, type: email, required: true }
+      - { name: joinFormUrl, label: Membership form, type: url, required: true, hint: 'Address of the Google Form opened by the “Join us” button.' }
+      - { name: flyer, label: Flyer (PDF), type: file, hint: 'Linked at the bottom of every page.' }
+      - name: socialLinks
+        label: Social networks
+        singular: network
+        type: list
+        required: true
+        fields:
+          - name: platform
+            label: Network
+            type: select
+            required: true
+            options:
+              - { label: Instagram, value: instagram }
+              - { label: Facebook, value: facebook }
+              - { label: LinkedIn, value: linkedin }
+              - { label: YouTube, value: youtube }
+              - { label: X (Twitter), value: x }
+              - { label: WhatsApp, value: whatsapp }
+              - { label: E-mail, value: email }
+              - { label: Website, value: website }
+          - { name: label, label: Label, type: string, required: true }
+          - { name: url, label: Address, type: link, required: true }
+      - { name: footerNote, label: Last line of the page, type: string, required: true, hint: '{year} is replaced by the current year.' }
+      - name: analytics
+        label: Audience measurement
+        type: object
+        fields:
+          - { name: googleAnalyticsId, label: Google Analytics ID, type: string, pattern: '^(G-[A-Z0-9]+)?$', hint: 'Leave empty to switch off the measurement and the cookie banner.' }
+      - name: cookieBanner
+        label: Cookie banner
+        type: object
+        fields:
+          - { name: title, label: Title, type: string, required: true }
+          - { name: text, label: Text, type: text, required: true }
+          - { name: linkLabel, label: Link to the privacy page, type: string, required: true }
+          - { name: acceptLabel, label: Accept button, type: string, required: true }
+          - { name: declineLabel, label: Decline button, type: string, required: true }
+          - { name: settingsLabel, label: Link that reopens the banner, type: string, required: true }
+
+  - name: navigation
+    label: Menus
+    file: src/content/settings/navigation.json
+    url: /
+    fields:
+      - { name: header, label: Top menu, singular: link, type: list, required: true, fields: *links }
+      - { name: headerCta, label: Top button, type: object, optional: true, fields: *links }
+      - { name: footer, label: Bottom menu, singular: link, type: list, required: true, fields: *links }
+
+  - name: seo
+    label: Search engines
+    file: src/content/settings/seo.json
+    url: /
+    adminOnly: true
+    fields:
+      - { name: defaultTitle, label: Title of the home page, type: string, required: true, hint: 'Shown in the browser tab and in search results.' }
+      - { name: titleTemplate, label: Title of the other pages, type: string, required: true, hint: '%s is replaced by the title of the page.' }
+      - { name: defaultDescription, label: Description, type: text, required: true }
+      - { name: keywords, label: Keywords, type: strings, singular: keyword }
+      - { name: ogImage, label: Image shown when the site is shared, type: image, folder: brand, hint: '1200 × 630 pixels.' }
+      - { name: twitterHandle, label: X (Twitter) account, type: string }
+      - { name: googleSiteVerification, label: Google verification code, type: string }
+      - name: robots
+        label: Indexing
+        type: object
+        fields:
+          - { name: index, label: Search engines may list the site, type: boolean, default: true }
+          - { name: follow, label: Search engines may follow the links, type: boolean, default: true }
+      - name: organization
+        label: Organisation
+        type: object
+        optional: true
+        fields:
+          - { name: legalName, label: Legal name, type: string, required: true }
+          - { name: foundingDate, label: Founding year, type: string }
+          - { name: parentOrganization, label: Parent organisation, type: string }
+          - { name: parentOrganizationUrl, label: Address of the parent organisation, type: url }
