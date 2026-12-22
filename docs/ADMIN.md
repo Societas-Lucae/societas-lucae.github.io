@@ -1,67 +1,58 @@
-# Editing the website — admin guide
+# Editing the website
 
-The site has an admin dashboard at **https://societaslucae.org/admin/**.
-It is built with [Sveltia CMS](https://sveltiacms.app/) and edits the files of this GitHub repository directly:
-every change you save becomes a commit on the `main` branch and the site is rebuilt and published
-automatically in about two minutes (production on Netlify, test site on GitHub Pages).
+Address: **https://societaslucae.org/admin** (computer or phone). You need an e-mail address and a password, not a
+GitHub account.
 
-## 1. Signing in
+## First visit
 
-You need a GitHub account with **write access** to the repository `Societas-Lucae/societas-lucae.github.io`
-(ask an organisation owner to add you to the *Website editors* team or as a collaborator).
+Open the invitation e-mail, choose a password of at least 12 characters, and you are in. The link works once, for
+7 days. Later, "Forgot your password?" on the sign-in page sends you a new link.
 
-1. Open `/admin` and click **Sign in with token**.
-2. Follow the link to GitHub to create a **fine-grained personal access token**:
-   - *Repository access*: only `Societas-Lucae/societas-lucae.github.io`
-   - *Permissions*: **Contents → Read and write** (Metadata is added automatically)
-   - Expiration: up to one year; you will simply create a new one when it expires
-3. Paste the token in the dialog. It is stored in your browser only.
+## Changing something
 
-> Optional: for a one-click "Sign in with GitHub" experience for several editors, deploy the free
-> [sveltia-cms-auth](https://github.com/sveltia/sveltia-cms-auth) Cloudflare Worker and add
-> `base_url: https://<your-worker>.workers.dev` under `backend:` in `public/admin/config.yml`.
+1. Open the content in the menu: Home page, Events, Testimonials, Pages…
+2. Change the fields. Your draft is saved as you type; the site does not change yet.
+3. **Preview** opens the real site with your changes, in a new tab. It takes about ten seconds.
+4. **Publish** puts the changes online. It takes one to two minutes, and the window tells you when it is done.
 
-## 2. What you can edit
+If a field is missing or wrong, nothing is published and the field is shown in red.
 
-| Menu entry           | What it controls                                                                              |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| **Home page**        | Every text and image of the one-page site, section by section (hero, countries, about, values, what we do, join, help…) |
-| **Site settings**    | Name, contact e-mail, membership form link, flyer PDF, logo, social links, footer note, Google Analytics id and cookie banner texts (analytics is loaded only after the visitor accepts the banner) |
-| **SEO**              | Page title and description shown by Google and social networks, sharing image, keywords        |
-| **Navigation**       | Links of the header and footer                                                                |
-| **Events**           | One entry per event, with category, dates, location, speakers, flyer, gallery and links       |
-| **Event categories** | The four groups of the Events section (online conferences, congresses, Lucae Lab, hands-on)   |
-| **Testimonials**     | Quotes of the "In their own words" section. Each one has a *Shown on the site* switch: off hides it without deleting it, and the section disappears when none is shown |
-| **Pages**            | The privacy page                                                                              |
-| **Assets**           | The media library: browse, upload, rename and delete images                                   |
+## Events
 
-## 3. Adding an event
+- **Add an event**: title, category, first day and summary are enough. Fill in the rest later.
+- **Duplicate**, at the bottom of an event, is the quickest way to announce a similar one.
+- "Hide this event on the site" keeps an event ready without showing it.
+- Speakers, links and buttons: "Add a…", then open the line to fill it in. The arrows change the order.
 
-1. **Events → New event.**
-2. Fill in the title, choose the **category**, the **start date** (and end date for multi-day events),
-   the **location** (or tick *Online event*), a short **summary** and, if you have it, the **flyer** as
-   cover image. Add photos to the **gallery** after the event.
-3. Add a **link** (registration form, congress website…) and tick *Main button* for the one to highlight.
-4. **Save**. The event appears automatically under *Next* while its last day is not over, then under the
-   past events of its category.
+## Photos
 
-Tips
-- Use the **Draft** switch to prepare an event without publishing it.
-- The **Details** field accepts formatted text (bold, links, lists).
-- File names are generated from the start date and the title; you do not have to care about them.
+- Drop a photo on the frame, or choose it from your computer or phone.
+- For a flyer or a single photo, choose the crop, then "Use this photo". In a gallery you can add several photos at once.
+- Photos are made lighter automatically, and hidden data such as the place where they were taken is removed.
+- Before you publish the photo of a person, make sure that they agree.
 
-## 4. Images
+## Testimonials
 
-- Click any image field to open the **media library**: pick an existing picture or upload a new one.
-- Uploaded pictures are converted to WebP and limited to 2000 px automatically. The site then generates
-  the right sizes for phones and desktops at build time.
-- Recommended: flyers in portrait format, photos of at least 1200 px on the long side.
-- Keep the library tidy: one folder per event (`events/lucae-lab-2026`, …) is created automatically when
-  you upload from an event.
+Leave the name empty for an anonymous testimonial. Untick "Show this testimonial on the site" to hide it without
+deleting it.
 
-## 5. Checking the result
+## Several changes at once
 
-After saving, open https://github.com/Societas-Lucae/societas-lucae.github.io/actions: the
-*Deploy to GitHub Pages* workflow shows the build. When it is green, reload the site.
-If a build fails (for example an image field pointing to a deleted file), the previous version stays online;
-fix the entry and save again.
+"Unpublished changes" lists every draft, with the text before and after. Choose what goes online and publish it in one go.
+Other editors see the same drafts.
+
+## Going back
+
+Open **History**. "Undo" cancels a publication; "Restore this version as a draft" brings back an older version of one
+content. In both cases you check the result, then publish. A deleted event can be brought back the same way.
+
+## Accounts (administrators)
+
+"Accounts": invite someone, change a role, send a new password link, disable or remove an account.
+Editors can change and publish everything except the search engine settings and the accounts.
+
+The name of the person who publishes appears in the public history of the site's source code; the e-mail address does not.
+
+## Help
+
+Write to Orqeo: info@orqeo.com

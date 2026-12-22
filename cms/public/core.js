@@ -40,6 +40,29 @@ export async function api(method, route, body) {
   return value;
 }
 
+/** Sends a file in parts of 2 MB, each of them retried: phones and proxies lose large requests. */
+const PART = 2 * 1024 * 1024;
+export async function upload(blob, query) {
+  if (blob.size > 20 * 1024 * 1024) throw new ApiError('This file is too large (20 MB at most).', 413);
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) =>
+    b.toString(16).padStart(2, '0')
+  ).join('');
+  const parts = Math.max(1, Math.ceil(blob.size / PART));
+  let answer;
+  for (let part = 0; part < parts; part++)
+    for (let attempt = 1; ; attempt++)
+      try {
+        const body = blob.slice(part * PART, (part + 1) * PART);
+        answer = await api('POST', `/media?${query}&upload=${id}&part=${part}&parts=${parts}`, body);
+        break;
+      } catch (error) {
+        // Without a message of the CMS, the request was lost on the way.
+        if (attempt === 4 || (error.status && !error.lost)) throw error;
+        await new Promise((r) => setTimeout(r, 700 * attempt));
+      }
+  return answer.path;
+}
+
 export const enc = encodeURIComponent;
 export const go = (hash) => (location.hash = hash);
 export const thumb = (path, w = 480) => `/admin/api/thumb?w=${w}&path=${enc(path)}`;

@@ -1,6 +1,6 @@
 import Cropper from './vendor/cropper.js';
 import { useContext, useEffect, useRef, useState, createContext } from './vendor/preact.js';
-import { api, Dialog, enc, html, Loaded, plural, thumb, useLoad } from './core.js';
+import { api, Dialog, enc, html, Loaded, plural, thumb, upload, useLoad } from './core.js';
 
 export const Form = createContext({ errors: {}, references: {}, disabled: false });
 
@@ -366,8 +366,7 @@ async function reduce(file) {
 }
 
 async function send(blob, name, folder) {
-  const { path } = await api('POST', `/media?folder=${folder}&name=${enc(name)}`, blob.slice(0, blob.size));
-  return path;
+  return upload(blob, `folder=${folder}&name=${enc(name)}`);
 }
 
 const photosOf = (list) => [...list].filter((f) => f.type.startsWith('image/') && f.type !== 'image/svg+xml');
@@ -704,12 +703,7 @@ function UploadPdf({ label, onDone }) {
           if (!file) return;
           setState({ busy: true });
           try {
-            const { path } = await api(
-              'POST',
-              `/media?kind=file&name=${enc(file.name)}`,
-              file.slice(0, file.size)
-            );
-            onDone(path);
+            onDone(await upload(file, `kind=file&name=${enc(file.name)}`));
             setState({});
           } catch (error) {
             setState({ error: error.message });
