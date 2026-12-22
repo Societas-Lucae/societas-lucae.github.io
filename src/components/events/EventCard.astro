@@ -57,7 +57,7 @@ const dialogId = `event-${event.id}`;
           )}
         </p>
         <p class="text-ink/75 mt-3 line-clamp-3 text-[15px] leading-relaxed">{data.summary}</p>
-        <span class="font-heading text-navy mt-4 inline-flex items-center gap-1.5 text-sm font-semibold">
+        <span class="bg-navy font-heading group-hover:bg-navy-900 mt-4 inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition">
           See details
           <Icon name="arrow" class="size-4 transition group-hover:translate-x-0.5" />
         </span>
@@ -67,7 +67,7 @@ const dialogId = `event-${event.id}`;
     <a
       href={href}
       data-event-open={dialogId}
-      class="group border-navy/10 hover:border-navy/20 hover:shadow-navy/10 flex flex-col overflow-hidden rounded-none border bg-white transition hover:-translate-y-0.5 hover:shadow-lg"
+      class="group border-navy/20 hover:border-navy/50 hover:shadow-navy/10 focus-visible:ring-sky/60 flex h-full flex-col overflow-hidden rounded-none border bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
     >
       <div class="relative aspect-[4/5] w-full overflow-hidden bg-sky-50">
         {cover ? (
@@ -97,7 +97,8 @@ const dialogId = `event-${event.id}`;
           {data.title}
         </h4>
         {data.location && <p class="text-ink/60 mt-1 line-clamp-1 text-xs">{data.location}</p>}
-        <span class="font-heading text-navy mt-3 inline-flex items-center gap-1 pt-1 text-xs font-semibold">
+        <span class="h-3" aria-hidden="true" />
+        <span class="bg-navy font-heading group-hover:bg-navy-900 mt-auto inline-flex w-full items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-semibold text-white transition">
           See details
           <Icon name="arrow" class="size-3.5 transition group-hover:translate-x-0.5" />
         </span>

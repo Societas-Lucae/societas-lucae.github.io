@@ -8,3 +8,5 @@ src/assets/uploads
 *.yml
 *.yaml
 pages-redirect
+# Google Search Console verification file: must stay byte-identical
+public/google*.html

@@ -46,7 +46,7 @@ if (orphan.length) console.warn('[events] Events with unknown category:', orphan
       {
         groups.map(({ category, upcoming, past }) => (
           <details
-            class="group border-navy/10 open:shadow-navy/5 rounded-3xl border bg-white shadow-sm open:shadow-lg"
+            class="group/category border-navy/20 hover:border-navy/50 open:shadow-navy/5 rounded-3xl border bg-white shadow-sm transition open:shadow-lg hover:shadow-md"
             name="event-category"
             id={`events-${category.id}`}
             open={category.id === defaultOpen}
@@ -66,10 +66,14 @@ if (orphan.length) console.warn('[events] Events with unknown category:', orphan
                 </span>
                 <span class="text-ink/70 mt-0.5 block text-[15px]">{category.data.subtitle}</span>
               </span>
-              <Icon
-                name="chevron"
-                class="text-navy size-6 shrink-0 transition-transform duration-300 group-open:rotate-180"
-              />
+              <span class="bg-navy font-heading inline-flex size-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-semibold text-white sm:w-auto sm:px-5">
+                <span class="hidden sm:inline sm:group-open/category:hidden">See events</span>
+                <span class="hidden sm:group-open/category:inline">Close</span>
+                <Icon
+                  name="chevron"
+                  class="size-5 transition-transform duration-300 group-open/category:rotate-180"
+                />
+              </span>
             </summary>
 
             <div class="border-navy/10 border-t px-5 pt-5 pb-6 sm:px-6 sm:pb-8">

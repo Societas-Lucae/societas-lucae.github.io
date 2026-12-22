@@ -8,7 +8,8 @@ online: false
 speakers: []
 summary: "The World Congress of Catholic Doctors: the mission of the Catholic doctor in the light of the Social Doctrine of the Church, from the industrial revolution to the digital revolution."
 image: /src/assets/uploads/events/fiamc-world-congress-2026/flyer.jpg
-gallery: []
+gallery:
+  - /src/assets/uploads/events/fiamc-world-congress-2026/round-table.jpg
 links: []
 featured: false
 ---
