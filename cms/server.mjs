@@ -32,13 +32,15 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
 };
+/** Same value in public/core.js. */
+const PART = 2 * 1024 * 1024;
 const VENDOR = {
   'preact.js': 'node_modules/htm/preact/standalone.module.js',
   'cropper.js': 'node_modules/cropperjs/dist/cropper.esm.js',
   'cropper.css': 'node_modules/cropperjs/dist/cropper.min.css',
   'inter.woff2': 'node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
 };
-const PREVIEW_BAR = `<p style="position:fixed;z-index:99999;left:12px;top:12px;margin:0;padding:6px 12px;border-radius:4px;background:#1c3a58;color:#fff;font:600 14px/1.4 sans-serif;box-shadow:0 2px 8px #0005">Preview, not published</p>`;
+const PREVIEW_BAR = `<p style="position:fixed;z-index:99999;left:50%;top:8px;translate:-50%;margin:0;padding:6px 12px;border-radius:4px;background:#1c3a58;color:#fff;font:600 14px/1.4 sans-serif;box-shadow:0 2px 8px #0005">Preview, not published</p>`;
 const CSP = [
   "default-src 'none'",
   "script-src 'self'",
@@ -118,6 +120,36 @@ export async function createApp(overrides = {}) {
       if (error instanceof UserError) throw error;
       throw new UserError('Unexpected request.');
     }
+  }
+
+  // The proxy of Netlify is not reliable above a few megabytes: large files arrive in parts.
+  const uploads = new Map();
+  async function receive(req, params, user) {
+    const parts = Number(params.get('parts') ?? 1);
+    const part = Number(params.get('part') ?? 0);
+    const id = `${user.id}:${params.get('upload')}`;
+    if (parts === 1) return readBody(req, MAX_UPLOAD);
+    if (
+      !Number.isInteger(parts) ||
+      !Number.isInteger(part) ||
+      part < 0 ||
+      part >= parts ||
+      parts > MAX_UPLOAD / PART + 1
+    )
+      throw new UserError(`This file is too large (${MAX_UPLOAD / 1048576} MB at most).`, 413);
+    const body = await readBody(req, PART);
+    for (const [key, old] of uploads) if (Date.now() - old.at > 10 * 60_000) uploads.delete(key);
+    if (!uploads.has(id)) {
+      if (uploads.size >= 6)
+        throw new UserError('Too many files are being sent. Try again in a minute.', 429);
+      uploads.set(id, { at: Date.now(), parts: new Map() });
+    }
+    const upload = uploads.get(id);
+    upload.at = Date.now();
+    upload.parts.set(part, body);
+    if (upload.parts.size < parts) return null;
+    uploads.delete(id);
+    return Buffer.concat(Array.from({ length: parts }, (_, i) => upload.parts.get(i)));
   }
 
   function sendFile(res, file, headers = {}) {
@@ -246,7 +278,8 @@ export async function createApp(overrides = {}) {
       case 'GET /media':
         return json(res, await service.library());
       case 'POST /media': {
-        const buffer = await readBody(req, MAX_UPLOAD);
+        const buffer = await receive(req, url.searchParams, user);
+        if (!buffer) return json(res, {});
         const saved = await media.upload({
           kind: url.searchParams.get('kind') === 'file' ? 'file' : 'image',
           folder: url.searchParams.get('folder'),
@@ -345,8 +378,10 @@ export async function createApp(overrides = {}) {
         return servePreview(req, res, url);
 
       // The admin answers on the domain of the site only, never on the preview domain.
-      const host = req.headers['x-forwarded-host'] ?? req.headers.host;
-      if (config.previewUrl !== config.publicUrl && host !== new URL(origin).host)
+      // Netlify identifies the site it forwards for. (Not a protection: signing in requires the right Origin.)
+      const direct =
+        req.headers.host !== new URL(origin).host && req.headers['x-nf-site-id'] !== config.netlifySite;
+      if (config.previewUrl !== config.publicUrl && direct)
         return send(res, 302, '', { Location: `${origin}/admin` });
 
       if (url.pathname.startsWith('/admin/api/')) return await api(req, res, url);

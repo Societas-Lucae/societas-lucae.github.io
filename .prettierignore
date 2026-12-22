@@ -2,7 +2,6 @@ dist
 .astro
 node_modules
 package-lock.json
-public/admin-old/sveltia-cms.js
 src/assets/uploads
 *.md
 *.yml

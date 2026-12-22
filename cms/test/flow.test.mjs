@@ -14,6 +14,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { randomBytes } from 'node:crypto';
 import test, { after, before } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -39,7 +40,7 @@ function client() {
       headers: {
         Origin: ORIGIN,
         Cookie: cookie,
-        'X-Forwarded-Host': 'site.example',
+        'X-Nf-Site-Id': 'the-site',
         'Content-Type': raw ? 'application/octet-stream' : 'application/json',
         ...headers,
       },
@@ -89,6 +90,7 @@ before(async () => {
     remote,
     publicUrl: ORIGIN,
     previewUrl: 'https://preview.example',
+    netlifySite: 'the-site',
     smtp: null,
     build: false,
   });
@@ -216,6 +218,29 @@ test('a change made elsewhere is detected, and never lost silently', async () =>
   assert.match(show('src/content/settings/navigation.json'), /Mine/);
 });
 
+test('a large file sent in parts is put back together, in any order', async () => {
+  const call = await account('parts@example.org', 'editor');
+  const pdf = Buffer.concat([Buffer.from('%PDF-1.4'), randomBytes(5_000_000)]);
+  const PART = 2 * 1024 * 1024;
+  const send = (part) =>
+    call(
+      'POST',
+      `/media?kind=file&name=Big.pdf&upload=abc&parts=3&part=${part}`,
+      pdf.subarray(part * PART, (part + 1) * PART)
+    );
+  assert.deepEqual((await send(1)).value, {});
+  assert.deepEqual((await send(1)).value, {});
+  await send(0);
+  const { path: saved } = (await send(2)).value;
+  assert.equal(saved, '/files/big.pdf');
+  const { file } = app.db.prepare('SELECT file FROM media WHERE path = ?').get(`public${saved}`);
+  assert.ok(readFileSync(file).equals(pdf));
+  assert.equal(
+    (await call('POST', '/media?kind=file&name=x.pdf&upload=y&parts=500&part=0', pdf.subarray(0, 9))).status,
+    413
+  );
+});
+
 test('editors and administrators have different rights', async () => {
   const editor = await account('fourth@example.org', 'editor');
   assert.equal((await editor('GET', '/users')).status, 403);
@@ -293,7 +318,7 @@ test('the admin does not answer on the preview domain', async () => {
     redirect: 'manual',
   });
   assert.equal(res.headers.get('location'), `${ORIGIN}/admin`);
-  const home = await fetch(`${base}/`, { headers: { 'X-Forwarded-Host': 'preview.example' } });
+  const home = await fetch(`${base}/`);
   assert.equal(home.status, 404);
   assert.ok(
     !existsSync(path.join(dir, 'data/previews')) || !readdirSync(path.join(dir, 'data/previews')).length

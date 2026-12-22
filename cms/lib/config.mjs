@@ -15,6 +15,8 @@ export function loadConfig(overrides = {}) {
     publicUrl: env.CMS_PUBLIC_URL ?? 'http://localhost:8740',
     /** Separate origin that serves the previews: never the origin of the admin in production. */
     previewUrl: env.CMS_PREVIEW_URL ?? 'http://127.0.0.1:8740',
+    /** Identifier of the Netlify site that forwards /admin here. */
+    netlifySite: env.CMS_NETLIFY_SITE ?? 'local',
     siteUrl: env.CMS_SITE_URL ?? 'https://societaslucae.org',
     remote: env.CMS_GIT_REMOTE ?? '',
     branch: env.CMS_GIT_BRANCH ?? 'main',

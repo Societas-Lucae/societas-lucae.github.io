@@ -48,6 +48,8 @@ export function createRepo(config) {
       await git(repoDir, 'worktree', 'add', '-q', '--detach', buildDir, `origin/${config.branch}`);
     }
     await refresh(true).catch((e) => console.error('[repo] first refresh failed:', e.message));
+    if (config.build)
+      installSite().catch((e) => console.error('[repo] installation of the site failed:', e.message));
   }
 
   /** Brings `repo` up to date with GitHub; at most twice a minute unless forced. */
@@ -66,7 +68,11 @@ export function createRepo(config) {
     }
   }
 
-  async function installSite() {
+  /** One installation at a time; started when the CMS starts, so that the first preview is fast. */
+  let installing = Promise.resolve();
+  const installSite = () => (installing = installing.catch(() => {}).then(install));
+
+  async function install() {
     const lock = await readFile(path.join(buildDir, 'package-lock.json'));
     const hash = createHash('sha256').update(lock).digest('hex');
     const stamp = path.join(buildDir, 'node_modules', '.cms-lock');
