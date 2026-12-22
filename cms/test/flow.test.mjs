@@ -39,7 +39,7 @@ function client() {
       headers: {
         Origin: ORIGIN,
         Cookie: cookie,
-        'X-Forwarded-Host': 'site.example',
+        'X-Nf-Site-Id': 'the-site',
         'Content-Type': raw ? 'application/octet-stream' : 'application/json',
         ...headers,
       },
@@ -89,6 +89,7 @@ before(async () => {
     remote,
     publicUrl: ORIGIN,
     previewUrl: 'https://preview.example',
+    netlifySite: 'the-site',
     smtp: null,
     build: false,
   });
@@ -293,7 +294,7 @@ test('the admin does not answer on the preview domain', async () => {
     redirect: 'manual',
   });
   assert.equal(res.headers.get('location'), `${ORIGIN}/admin`);
-  const home = await fetch(`${base}/`, { headers: { 'X-Forwarded-Host': 'preview.example' } });
+  const home = await fetch(`${base}/`);
   assert.equal(home.status, 404);
   assert.ok(
     !existsSync(path.join(dir, 'data/previews')) || !readdirSync(path.join(dir, 'data/previews')).length

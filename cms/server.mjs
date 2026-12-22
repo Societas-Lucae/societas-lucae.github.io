@@ -345,8 +345,10 @@ export async function createApp(overrides = {}) {
         return servePreview(req, res, url);
 
       // The admin answers on the domain of the site only, never on the preview domain.
-      const host = req.headers['x-forwarded-host'] ?? req.headers.host;
-      if (config.previewUrl !== config.publicUrl && host !== new URL(origin).host)
+      // Netlify identifies the site it forwards for. (Not a protection: signing in requires the right Origin.)
+      const direct =
+        req.headers.host !== new URL(origin).host && req.headers['x-nf-site-id'] !== config.netlifySite;
+      if (config.previewUrl !== config.publicUrl && direct)
         return send(res, 302, '', { Location: `${origin}/admin` });
 
       if (url.pathname.startsWith('/admin/api/')) return await api(req, res, url);
