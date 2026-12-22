@@ -8,10 +8,11 @@ online: true
 speakers:
   - name: "Prof. Grégoire Wieërs"
     role: "Physician and researcher"
-summary: "Insights on how our work as physicians relates to environmental issues."
-image: /src/assets/uploads/events/online-conferences/2025-12-04-environment-medicine.jpg
+summary: "Insights on how our work as physicians relates to environmental issues. (CMS check)"
+image: "/src/assets/uploads/events/online-conferences/2025-12-04-environment-medicine.jpg"
 coverSquareCorners: true
-gallery: []
+gallery:
+  - /src/assets/uploads/events/value-together.webp
 links: []
 featured: false
 ---
