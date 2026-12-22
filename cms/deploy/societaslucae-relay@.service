@@ -1,0 +1,20 @@
+[Unit]
+Description=Societas Lucae: checks a commit of the CMS and pushes it to GitHub (cms/deploy/relay.sh)
+CollectMode=inactive-or-failed
+
+[Service]
+User=ubuntu
+Environment=HOME=/home/ubuntu
+ExecStart=/usr/bin/bash /opt/societaslucae-cms/cms/deploy/relay.sh
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+StateDirectory=societaslucae-relais
+StateDirectoryMode=0700
+RuntimeMaxSec=170
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+Slice=orqeo.slice
+MemoryMax=400M
